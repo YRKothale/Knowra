@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Knowra Control Center</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <div class="brand-mark">K</div>
+          <div>
+            <p class="eyebrow">Vizonar AI</p>
+            <h1>Knowra</h1>
+            <p class="muted">Minimal workflow workspace for agents and SMEs</p>
+          </div>
+        </div>
+
+        <nav class="nav" aria-label="Primary">
+          <button class="nav-link is-active" data-view="chat">Chat Portal</button>
+          <button class="nav-link" data-view="dpm">DPM Management</button>
+          <button class="nav-link" data-view="feedback">SME Feedback</button>
+        </nav>
+
+        <section class="sidebar-card">
+          <p class="eyebrow">System Rules</p>
+          <ul class="compact-list">
+            <li>Agents can access chat only.</li>
+            <li>SMEs manage DPMs and feedback.</li>
+            <li>Image text inside DPMs is out of scope.</li>
+          </ul>
+        </section>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Operational UX Prototype</p>
+            <h2 id="view-title">Chat Portal</h2>
+          </div>
+          <div class="topbar-actions">
+            <label class="role-picker">
+              <span>Role</span>
+              <select id="role-select">
+                <option value="sme">SME</option>
+                <option value="agent">Agent</option>
+              </select>
+            </label>
+          </div>
+        </header>
+
+        <section class="view is-active" id="view-chat">
+          <div class="panel-grid panel-grid-chat">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Component 1.1</p>
+                  <h3>Guided Query Flow</h3>
+                </div>
+                <span class="badge">Tower → Category → Region → Sub-category</span>
+              </div>
+
+              <div class="form-grid">
+                <label>
+                  <span>Tower</span>
+                  <select id="tower-select"></select>
+                </label>
+                <label>
+                  <span>Process Category</span>
+                  <select id="category-select"></select>
+                </label>
+                <label>
+                  <span>Region</span>
+                  <select id="region-select"></select>
+                </label>
+                <label>
+                  <span>Process Sub-category</span>
+                  <select id="subcategory-select"></select>
+                </label>
+              </div>
+
+              <div class="query-box">
+                <label for="query-input">Query</label>
+                <textarea
+                  id="query-input"
+                  rows="4"
+                  placeholder="Ask a process question with enough business context."
+                ></textarea>
+                <div class="query-actions">
+                  <button class="button button-primary" id="ask-button">Submit Query</button>
+                  <button class="button button-secondary" id="reset-chat-button">Reset Session</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Live Response</p>
+                  <h3>Conversation Output</h3>
+                </div>
+              </div>
+
+              <div id="chat-banner" class="info-banner hidden"></div>
+              <div id="chat-response" class="response-card">
+                <p class="response-placeholder">Responses appear here after a query is submitted.</p>
+              </div>
+              <div id="recommendations" class="recommendations hidden"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="view-dpm">
+          <div class="panel">
+            <div class="panel-header panel-header-spread">
+              <div>
+                <p class="eyebrow">Screen 2</p>
+                <h3>DPM Update Management Portal</h3>
+              </div>
+              <div class="header-actions">
+                <label class="table-filter">
+                  <span>Tower Filter</span>
+                  <select id="table-tower-filter"></select>
+                </label>
+                <button class="button button-primary" id="add-dpm-button">+ Add New DPM</button>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tower</th>
+                    <th>Original DPM</th>
+                    <th>Latest DPM</th>
+                    <th>Update Status</th>
+                    <th>Upload</th>
+                    <th>Ingestion Status</th>
+                    <th>Last Updated On</th>
+                    <th>Last Updated By</th>
+                    <th>History</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="dpm-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-feedback">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Screen 3</p>
+                <h3>SME Feedback Portal</h3>
+              </div>
+              <span class="badge">Rephrased queries overwrite weak originals</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Tower</th>
+                    <th>Category</th>
+                    <th>Region</th>
+                    <th>Sub-category</th>
+                    <th>Recorded Query</th>
+                    <th>Feedback Status</th>
+                    <th>SME Owner</th>
+                  </tr>
+                </thead>
+                <tbody id="feedback-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <dialog class="modal" id="add-dpm-modal">
+      <form method="dialog" class="modal-card" id="add-dpm-form">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Component 2.2</p>
+            <h3>Add New DPM</h3>
+          </div>
+          <button class="icon-button" value="cancel" aria-label="Close">✕</button>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            <span>Tower*</span>
+            <select id="modal-tower"></select>
+          </label>
+          <label>
+            <span>Category*</span>
+            <select id="modal-category"></select>
+          </label>
+          <label>
+            <span>Region*</span>
+            <select id="modal-region"></select>
+          </label>
+          <label>
+            <span>Sub-category*</span>
+            <select id="modal-subcategory"></select>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button class="button button-secondary" value="cancel">Cancel</button>
+          <button class="button button-primary" id="save-dpm-button" type="submit">Create DPM</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="upload-modal">
+      <form method="dialog" class="modal-card" id="upload-form">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Component 2.3</p>
+            <h3>Upload Latest DPM</h3>
+          </div>
+          <button class="icon-button" value="cancel" aria-label="Close">✕</button>
+        </div>
+
+        <div class="form-grid">
+          <label>
+            <span>Section(s)*</span>
+            <input id="upload-sections" type="text" placeholder="e.g. Invoice Review" />
+          </label>
+          <label>
+            <span>Sub-section(s)*</span>
+            <input id="upload-subsections" type="text" placeholder="e.g. Tax handling" />
+          </label>
+          <label>
+            <span>Page no.*</span>
+            <input id="upload-page" type="number" min="1" placeholder="12" />
+          </label>
+          <label>
+            <span>File*</span>
+            <input id="upload-file" type="file" />
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button class="button button-secondary" value="cancel">Cancel</button>
+          <button class="button button-primary" id="confirm-upload-button" type="submit">Start Upload</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="modal" id="history-modal">
+      <form method="dialog" class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">Component 2.4</p>
+            <h3>DPM History</h3>
+          </div>
+          <button class="icon-button" value="cancel" aria-label="Close">✕</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Original DPM</th>
+                <th>Latest DPM</th>
+                <th>Last Updated On</th>
+                <th>Last Updated By</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body"></tbody>
+          </table>
+        </div>
+      </form>
+    </dialog>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
